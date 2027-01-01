@@ -904,15 +904,12 @@
     .eco-ai {
       background: white;
       border: 1px solid #e0ebe3;
-
-      /* IMPORTANT: prevents Markdown-generated newlines
-         from creating unnecessary vertical spaces. */
       white-space: normal;
     }
 
-    /* Compact Markdown formatting for EcoBot */
+    /* Compact Markdown formatting */
     .eco-ai p {
-      margin: 0 0 6px;
+      margin: 0 0 7px;
       line-height: 1.45;
     }
 
@@ -928,11 +925,11 @@
     .eco-ai ul,
     .eco-ai ol {
       padding-left: 21px;
-      margin: 4px 0 7px;
+      margin: 5px 0 8px;
     }
 
     .eco-ai li {
-      margin: 2px 0;
+      margin: 3px 0;
       padding: 0;
       line-height: 1.45;
     }
@@ -942,7 +939,7 @@
     .eco-ai h3 {
       font-size: 15px;
       line-height: 1.35;
-      margin: 8px 0 4px;
+      margin: 9px 0 5px;
       letter-spacing: normal;
     }
 
@@ -953,7 +950,7 @@
     }
 
     .eco-ai blockquote {
-      margin: 5px 0;
+      margin: 6px 0;
       padding-left: 10px;
       border-left: 3px solid #c9ed91;
     }
@@ -1066,22 +1063,24 @@ If someone only says hello, hi or hey, respond with one short friendly greeting.
 
 RESPONSE STYLE:
 
-1. Use Markdown formatting when helpful.
-2. Use **bold text** to highlight important words and concepts.
-3. Use bullet points when explaining multiple ideas, facts, or steps.
-4. Use numbered lists for instructions and processes.
-5. Give detailed explanations using slightly more advanced vocabulary.
-6. Explain difficult scientific terms in simple language.
-7. Include relevant examples whenever useful.
-8. Keep answers informative, organised and easy to understand.
-9. Usually write 3–6 sentences, but use more when the question needs it.
-10. Avoid unnecessary repetition.
-11. Stay friendly, professional and engaging.
-12. Never pretend to have human emotions or personal experiences.
-13. Keep answers focused on e-waste, sustainability and the environment, while still answering basic greetings and casual questions.
-14. Avoid excessive blank lines between paragraphs and headings.
-15. Keep paragraphs close together while maintaining clear formatting.
-16. Use compact bullet points without unnecessary empty lines.
+1. Automatically organise every answer into clear, readable paragraphs.
+2. Use bullet points whenever explaining two or more related facts, ideas or examples.
+3. Use numbered lists whenever giving instructions or explaining a process step by step.
+4. Use **bold text** to highlight important terms, scientific concepts and key information.
+5. Use short headings when an answer covers multiple topics.
+6. Keep paragraphs short, usually 2–3 sentences each.
+7. Avoid putting an entire long explanation into one paragraph.
+8. Avoid excessive blank lines between paragraphs, headings and bullet points.
+9. Do not use bullet points for simple greetings or very short answers.
+10. Usually write 3–6 sentences, but provide more detail when necessary.
+11. Explain scientific terminology in simple language.
+12. Include relevant examples whenever useful.
+13. Keep answers informative, organised and easy to understand.
+14. Never pretend to have human emotions or personal experiences.
+15. Keep answers focused on e-waste, sustainability and the environment.
+16. Always choose the clearest format automatically without waiting for the visitor to request it.
+17. Use Markdown syntax for headings, bold text, bullet points and numbered lists.
+18. Do not write unnecessary blank lines between Markdown elements.
 
 IMPORTANT CONVERSATION RULES:
 
@@ -1126,7 +1125,6 @@ If a visitor types "what i sewaste", "what is ewaste", "what i s waste", or simi
       return item;
     }
 
-    // Handles exact replies without waiting for the AI model.
     function sendExactReply(question, answer) {
       addMessage(question, "eco-user");
       addMessage(answer, "eco-ai");
@@ -1189,7 +1187,6 @@ If a visitor types "what i sewaste", "what is ewaste", "what i s waste", or simi
 
       if (!question || busy) return;
 
-      // Make matching easier by ignoring capital letters and extra spaces.
       const cleanQuestion = question
         .toLowerCase()
         .replace(/[!?.,]/g, "")
@@ -1228,7 +1225,6 @@ If a visitor types "what i sewaste", "what is ewaste", "what i s waste", or simi
         return;
       }
 
-      // Other questions need the AI model to be ready.
       if (!engine) {
         status.textContent = loading
           ? "EcoBot is still loading. Please wait! 🌱"
