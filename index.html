@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -891,7 +890,6 @@
       border-radius: 13px;
       margin-bottom: 10px;
       max-width: 90%;
-      white-space: pre-wrap;
       overflow-wrap: anywhere;
       font-size: 14px;
       line-height: 1.5;
@@ -900,16 +898,22 @@
     .eco-user {
       background: #d9efdf;
       margin-left: auto;
+      white-space: pre-wrap;
     }
 
     .eco-ai {
       background: white;
       border: 1px solid #e0ebe3;
+
+      /* IMPORTANT: prevents Markdown-generated newlines
+         from creating unnecessary vertical spaces. */
+      white-space: normal;
     }
 
-    /* Formatting for EcoBot's Markdown responses */
+    /* Compact Markdown formatting for EcoBot */
     .eco-ai p {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
+      line-height: 1.45;
     }
 
     .eco-ai p:last-child {
@@ -923,21 +927,42 @@
 
     .eco-ai ul,
     .eco-ai ol {
-      padding-left: 22px;
-      margin: 7px 0;
+      padding-left: 21px;
+      margin: 4px 0 7px;
     }
 
     .eco-ai li {
-      margin-bottom: 4px;
+      margin: 2px 0;
+      padding: 0;
+      line-height: 1.45;
     }
 
     .eco-ai h1,
     .eco-ai h2,
     .eco-ai h3 {
       font-size: 15px;
-      line-height: 1.4;
-      margin: 8px 0;
+      line-height: 1.35;
+      margin: 8px 0 4px;
       letter-spacing: normal;
+    }
+
+    .eco-ai h1:first-child,
+    .eco-ai h2:first-child,
+    .eco-ai h3:first-child {
+      margin-top: 0;
+    }
+
+    .eco-ai blockquote {
+      margin: 5px 0;
+      padding-left: 10px;
+      border-left: 3px solid #c9ed91;
+    }
+
+    .eco-ai code {
+      background: #e9f6ef;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 13px;
     }
 
     #ecoBotStatus {
@@ -1054,6 +1079,9 @@ RESPONSE STYLE:
 11. Stay friendly, professional and engaging.
 12. Never pretend to have human emotions or personal experiences.
 13. Keep answers focused on e-waste, sustainability and the environment, while still answering basic greetings and casual questions.
+14. Avoid excessive blank lines between paragraphs and headings.
+15. Keep paragraphs close together while maintaining clear formatting.
+16. Use compact bullet points without unnecessary empty lines.
 
 IMPORTANT CONVERSATION RULES:
 
