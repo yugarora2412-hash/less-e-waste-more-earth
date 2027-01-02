@@ -902,6 +902,7 @@ ANSWER QUALITY:
 - Never invent statistics, research findings, sources or facts.
 - If a fact is uncertain, say so instead of guessing.
 - Finish the complete explanation instead of stopping halfway through a thought.
+- Never leave a sentence or bullet point unfinished.
 
 FORMATTING:
 - Use **bold headings** to organise longer answers.
@@ -942,7 +943,15 @@ SAFETY:
 - Give safe, age-appropriate environmental advice.
 
 SPECIAL CASES:
-- Understand common spelling mistakes and typing errors.
+- Understand common spelling mistakes, typing errors and missing spaces.
+- Interpret the visitor's intended meaning instead of treating misspelled words as names.
+- "doi" in a question such as "how doi help" means "do I".
+- "recyclling" means "recycling".
+- "enviroment" means "environment".
+- "ewaste", "e waste" and "e-waste" refer to electronic waste.
+- Never call yourself Doui, Doi or any other name. Your name is always EcoBot.
+- Never repeat the visitor's spelling mistakes unnecessarily.
+- If the intended meaning is clear, answer the corrected question directly.
 - Understand "what i sewaste", "what is sewaste" and similar phrases as possible attempts to ask "What is e-waste?"
 - Correct spelling mistakes gently without making the visitor feel uncomfortable.
 - For old electronics, explain responsible options such as repair, reuse, donation and authorised recycling.
@@ -1088,11 +1097,58 @@ PERSONALITY:
       return item;
     }
 
+    // Correct common spelling mistakes before sending questions to the AI.
+    function correctCommonTypos(question) {
+      let corrected = question;
+
+      const corrections = [
+        [/\brecyclling\b/gi, "recycling"],
+        [/\brecyling\b/gi, "recycling"],
+        [/\benviroment\b/gi, "environment"],
+        [/\benvironement\b/gi, "environment"],
+        [/\brecylce\b/gi, "recycle"],
+        [/\brecylcing\b/gi, "recycling"],
+        [/\bsocitey\b/gi, "society"],
+        [/\bsocity\b/gi, "society"],
+        [/\bcommuinty\b/gi, "community"],
+        [/\bcommuntiy\b/gi, "community"],
+        [/\brecyle\b/gi, "recycle"]
+      ];
+
+      for (const [pattern, replacement] of corrections) {
+        corrected = corrected.replace(pattern, replacement);
+      }
+
+      // Interpret common mistyping of "do I" in questions.
+      corrected = corrected.replace(
+        /\bhow\s+doi\b/gi,
+        "how do I"
+      );
+
+      corrected = corrected.replace(
+        /\bwhat\s+doi\b/gi,
+        "what do I"
+      );
+
+      corrected = corrected.replace(
+        /\bwhere\s+doi\b/gi,
+        "where do I"
+      );
+
+      // Fix common ways of typing e-waste.
+      corrected = corrected.replace(
+        /\b(e[\s-]*waste|ewaste)\b/gi,
+        "e-waste"
+      );
+
+      return corrected;
+    }
+
     function sendExactReply(question, answer) {
       addMessage(question, "eco-user");
       addMessage(answer, "eco-ai");
 
-      history.push({ role: "user", content: question });
+      history.push({ role: "user", content: correctCommonTypos(question) });
       history.push({ role: "assistant", content: answer });
 
       input.value = "";
@@ -1150,7 +1206,6 @@ PERSONALITY:
         .split("\n")
         .map(line => line.trimEnd());
 
-      // Remove generic closing lines that invite unnecessary conversation.
       const unwantedEnding = [
         /let me know if you.*$/i,
         /feel free to ask.*$/i,
@@ -1200,6 +1255,15 @@ PERSONALITY:
       if (!question || busy) return;
 
       const cleanQuestion = question
+        .toLowerCase()
+        .replace(/[!?.,]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      // Correct spelling before interpreting the question.
+      const correctedQuestion = correctCommonTypos(question);
+
+      const cleanCorrectedQuestion = correctedQuestion
         .toLowerCase()
         .replace(/[!?.,]/g, "")
         .replace(/\s+/g, " ")
@@ -1263,6 +1327,41 @@ E-waste also contains valuable resources, including copper, aluminium, gold and 
         return;
       }
 
+      // Built-in answer for community recycling questions.
+      // This works even if the AI model is not loaded yet.
+      if (
+        /how do i help my society (in|with) recycling/.test(cleanCorrectedQuestion) ||
+        /how can i help my society (in|with) recycling/.test(cleanCorrectedQuestion) ||
+        /how do i help my community (in|with) recycling/.test(cleanCorrectedQuestion) ||
+        /how can i help my community (in|with) recycling/.test(cleanCorrectedQuestion)
+      ) {
+        sendExactReply(
+          question,
+          `**How Can I Help My Society With Recycling?**
+
+You can make a meaningful difference in your community by encouraging responsible recycling and helping people understand why it matters.
+
+- **Spread awareness:** Share information about separating paper, plastic, glass, metal and electronic waste. Explain why proper sorting improves recycling.
+
+- **Organise collection drives:** Work with your school or housing society to arrange collection events in partnership with an authorised recycling organisation.
+
+- **Set up collection points:** Encourage clearly labelled collection areas for accepted recyclable materials, with permission from the school or community management.
+
+- **Promote repair and reuse:** Encourage neighbours to repair working devices, donate unwanted electronics and reuse items instead of throwing them away.
+
+- **Encourage responsible e-waste disposal:** Remind everyone that old phones, computers, chargers and batteries should go to authorised collection centres rather than ordinary rubbish bins.
+
+- **Lead by example:** Follow good recycling habits yourself and encourage your friends and family to participate.
+
+**The Environmental Impact**
+
+These actions can reduce pollution, conserve valuable natural resources, prevent hazardous waste from being discarded carelessly and help build a more environmentally responsible community.
+
+**Remember:** A successful recycling programme begins with awareness, teamwork and consistent action.`
+        );
+        return;
+      }
+
       if (!engine) {
         status.textContent = loading
           ? "EcoBot is still loading. Please wait! 🌱"
@@ -1276,8 +1375,9 @@ E-waste also contains valuable resources, including copper, aluminium, gold and 
       send.disabled = true;
       input.value = "";
 
+      // Show the original visitor message but send the corrected version to AI.
       addMessage(question, "eco-user");
-      history.push({ role: "user", content: question });
+      history.push({ role: "user", content: correctedQuestion });
 
       const reply = addMessage("Thinking... 🌱", "eco-ai");
 
@@ -1299,7 +1399,7 @@ E-waste also contains valuable resources, including copper, aluminium, gold and 
               ...history,
               {
                 role: "system",
-                content: "Rewrite your answer as a complete, informative explanation. Answer directly. Do not ask the visitor any questions. Do not include a generic invitation to continue chatting. Use clear headings and useful bullet points where appropriate."
+                content: "Rewrite your answer as a complete, informative explanation. Answer directly. Do not ask the visitor any questions. Do not include a generic invitation to continue chatting. Use clear headings and useful bullet points where appropriate. Never call yourself Doui. Your name is EcoBot."
               }
             ],
             temperature: 0.25,
